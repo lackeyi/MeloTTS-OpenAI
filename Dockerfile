@@ -10,4 +10,17 @@ RUN pip install -e .
 RUN python -m unidic download
 RUN python melo/init_downloads.py
 
-CMD ["python", "./melo/app.py", "--host", "0.0.0.0", "--port", "8888"]
+# Install only what we need for the wrapper API
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn[standard] \
+    soundfile \
+    pydub \
+    openai-whisper
+
+WORKDIR /app
+COPY melo/server.py /app/server.py
+
+EXPOSE 3737
+#CMD ["python", "./melo/app.py", "--host", "0.0.0.0", "--port", "8888"]
+CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "3737"]
